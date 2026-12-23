@@ -56,6 +56,47 @@ async function loadDashboard() {
 
 
 // ======================================
+// WHAT-IF SIMULATOR AND SCORE CHART
+// ======================================
+
+let lastAnalysis, scoreChart, latestRequest = 0;
+
+const slider = document.getElementById("usageSlider");
+
+slider.addEventListener("input", async function() {
+    const requestId = ++latestRequest;
+    document.getElementById("usageValue").value = slider.value;
+
+    const data = await apiRequest("/api/simulate", "POST", {
+        ...lastAnalysis.inputs,
+        utilization: Number(slider.value)
+    });
+
+    if (requestId !== latestRequest) return;
+
+    const change = data.score - lastAnalysis.score;
+    document.getElementById("whatIfResult").textContent =
+        "Estimated score: " + data.score + " (" + (change >= 0 ? "+" : "") + change + " points)";
+});
+
+function drawChart(records) {
+    if (!window.Chart) return;
+    if (scoreChart) scoreChart.destroy();
+
+    const oldestFirst = [...records].reverse();
+
+    scoreChart = new Chart(document.getElementById("scoreChart"), {
+        type: "line",
+        data: {
+            labels: oldestFirst.map((r, i) => "Check " + (i + 1)),
+            datasets: [{ label: "Estimated score", data: oldestFirst.map(r => r.score) }]
+        },
+        options: { scales: { y: { min: 300, max: 900 } } }
+    });
+}
+
+
+// ======================================
 // CREDIT ANALYZER
 // ======================================
 
@@ -99,6 +140,18 @@ document.getElementById("creditForm").addEventListener("submit", async function(
         const heading = document.createElement("h3");
         heading.textContent = "Credit Analysis Result";
 
+        const score = document.createElement("h2");
+        score.textContent = "Estimated Score: " + data.score + " / 900";
+
+        lastAnalysis = {
+            score: data.score,
+            inputs: { missedPayments, enquiries }
+        };
+        slider.value = data.utilization;
+        document.getElementById("usageValue").value = slider.value;
+        document.getElementById("whatIfResult").textContent = "Move the slider to see the effect.";
+        document.getElementById("whatIf").hidden = false;
+
         const utilization = document.createElement("p");
         utilization.textContent =
             "Credit Utilization: " + data.utilization + "%";
@@ -124,6 +177,7 @@ document.getElementById("creditForm").addEventListener("submit", async function(
 
         resultBox.append(
             heading,
+            score,
             utilization,
             category,
             recommendationHeading,
@@ -217,6 +271,13 @@ async function loadPayments() {
             const status = document.createElement("p");
             status.textContent = "Status: " + payment.status;
 
+            const today = new Date().toLocaleDateString("en-CA");
+            if (payment.status === "Pending" && payment.due_date < today) {
+                status.textContent = "Status: Overdue";
+                status.style.color = "#c0392b";
+                status.style.fontWeight = "bold";
+            }
+
             const updateButton = document.createElement("button");
             updateButton.className = "primary-button";
             updateButton.style.margin = "8px";
@@ -296,6 +357,7 @@ async function loadHistory() {
         const records = await apiRequest("/api/history");
 
         historyResult.replaceChildren();
+        drawChart(records);
 
         if (records.length === 0) {
             historyResult.textContent = "No credit analysis history available.";
@@ -328,7 +390,11 @@ async function loadHistory() {
             date.textContent =
                 "Date: " + record.created_at;
 
+            const scoreLine = document.createElement("p");
+            scoreLine.textContent = "Estimated Score: " + record.score;
+
             card.append(
+                scoreLine,
                 utilization,
                 category,
                 missed,

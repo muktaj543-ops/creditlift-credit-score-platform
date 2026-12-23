@@ -332,3 +332,32 @@ footer p {
         font-size: 25px;
     }
 }
+.navbar { background: #0f3d4a; }
+.navbar h2, .navbar span, .navbar a { color: #fff; }
+
+#dashboard { background: linear-gradient(135deg, #0f3d4a, #14b8a6); }
+#dashboard > h2, #dashboard > p { color: #fff; }
+#dashboard .feature-card { border-top: 5px solid #f59e0b; }
+
+.analyzer-card { box-shadow: 0 10px 30px rgba(15, 61, 74, 0.12); }
+
+#analysisResult h2 { color: #0f766e; font-size: 2.4rem; }
+#analysisResult ul { list-style: none; padding: 0; }
+#analysisResult li { background: #fff; border-left: 4px solid #f59e0b;
+  border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+
+#whatIf { background: #fff7e6; border-radius: 14px; padding: 20px; margin-top: 20px; }
+#usageSlider { accent-color: #14b8a6; }
+#features .feature-container { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+#features .feature-card { margin: 0; text-align: center; }
+#features .feature-card::before { display: block; font-size: 3.5rem; margin-bottom: 10px; }
+#features .feature-card:nth-child(1)::before { content: "📊"; }
+#features .feature-card:nth-child(2)::before { content: "📅"; }
+#features .feature-card:nth-child(3)::before { content: "👤"; }
+#features .feature-card:nth-child(4)::before { content: "🎓"; }
+#home { background: linear-gradient(135deg, #0f3d4a, #14b8a6); text-align: center; }
+#home h1, #home p { color: #fff; }
+#home .hero-content { margin: auto; }
+#home .primary-button { background: #f59e0b; }
+#home .hero-content::before { content: "📈"; display: block; font-size: 5rem; }

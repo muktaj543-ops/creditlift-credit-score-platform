@@ -29,7 +29,7 @@ The platform provides a simple credit analysis system and personalized recommend
 credit lift/
 │
 ├── app.py
-├── migrate_db.py
+├── scoring.py
 ├── requirements.txt
 ├── templates/
 │   ├── index.html
@@ -79,3 +79,8 @@ The purpose of CreditLift is to encourage better financial awareness by helping 
 ## Disclaimer
 
 CreditLift is an educational project. Its analysis and recommendations are indicative only and do not represent an official credit score or guarantee any improvement in a user's credit score.
+
+
+## Score Estimate
+Payments 50%, card usage 35%, enquiries 15%, on a 300-900 scale. These weights are assumptions for education, not a bureau formula.
+Includes a what-if simulator, score history chart and overdue payment alerts.

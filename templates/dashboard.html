@@ -66,7 +66,14 @@
             <button type="submit" class="primary-button">Analyze Credit</button>
         </form>
 
-        <div id="analysisResult"></div>
+        <div id="analysisResult" aria-live="polite"></div>
+
+        <div id="whatIf" hidden>
+            <h3>What if you used less of your limit?</h3>
+            <label>Card usage: <output id="usageValue"></output>%</label>
+            <input type="range" id="usageSlider" min="0" max="100" style="width: 100%;">
+            <p id="whatIfResult" aria-live="polite"></p>
+        </div>
     </div>
 </section>
 
@@ -106,6 +113,7 @@
     <h2>Credit Analysis History</h2>
 
     <div class="analyzer-card" style="max-width: 850px; margin: auto;">
+        <canvas id="scoreChart"></canvas>
         <div id="historyResult"></div>
     </div>
 </section>
@@ -136,6 +144,7 @@
     <p>Educational platform for responsible credit management.</p>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import math
 import os
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
+from scoring import estimate, tips
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "creditlift-development-secret-change-before-deployment")
@@ -68,6 +69,10 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+
+# Run on import so the tables also exist under gunicorn (Render)
+init_db()
 
 
 # ========================================
@@ -252,27 +257,7 @@ def analyze_credit():
     else:
         category = "High"
 
-    recommendations = []
-
-    if utilization > 30:
-        recommendations.append(
-            "Try to reduce your credit utilization towards 30%."
-        )
-
-    if missed_payments > 0:
-        recommendations.append(
-            "Make payments on time and set payment reminders."
-        )
-
-    if enquiries > 2:
-        recommendations.append(
-            "Avoid unnecessary credit applications."
-        )
-
-    if not recommendations:
-        recommendations.append(
-            "Continue maintaining responsible credit habits."
-        )
+    recommendations = tips(utilization, missed_payments, enquiries)
 
     conn = get_db()
 
@@ -298,6 +283,7 @@ def analyze_credit():
     return jsonify({
         "utilization": round(utilization, 2),
         "category": category,
+        "score": estimate(utilization, missed_payments, enquiries),
         "recommendations": recommendations
     })
 
@@ -322,7 +308,30 @@ def get_history():
 
     conn.close()
 
-    return jsonify([dict(record) for record in records])
+    return jsonify([
+        dict(r, score=estimate(r["utilization"], r["missed_payments"], r["enquiries"]))
+        for r in records
+    ])
+
+
+@app.route("/api/simulate", methods=["POST"])
+def simulate():
+
+    if not logged_in():
+        return jsonify({"error": "Please login first."}), 401
+
+    data = request.get_json(silent=True) or {}
+
+    try:
+        utilization = float(data["utilization"])
+        missed = int(data["missedPayments"])
+        enquiries = int(data["enquiries"])
+        if not 0 <= utilization <= 100 or missed < 0 or enquiries < 0:
+            raise ValueError()
+    except (ValueError, TypeError, KeyError, OverflowError):
+        return jsonify({"error": "Please enter valid details."}), 400
+
+    return jsonify({"score": estimate(utilization, missed, enquiries)})
 
 
 # ========================================
